@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎨 Belajar Matriks Lucu Mobile</title>
+<style>
+  body {
+    font-family: "Comic Sans MS", "Poppins", sans-serif;
+    background: linear-gradient(135deg, #f9d976, #f39f86);
+    margin: 0;
+    padding: 10px;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  h1 {
+    color: #ff4b5c;
+    text-shadow: 1px 1px 2px #fff;
+    font-size: 1.6em;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+
+  p {
+    text-align: center;
+    font-size: 0.95em;
+    margin: 5px 15px;
+  }
+
+  .controls {
+    background-color: #fff4e6;
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    text-align: center;
+    width: 90%;
+    max-width: 400px;
+    margin: 10px 0;
+  }
+
+  select {
+    padding: 8px;
+    margin: 5px;
+    border-radius: 10px;
+    border: 2px solid #ff6f61;
+    font-size: 16px;
+    background-color: #fff;
+  }
+
+  button {
+    background-color: #ff6f61;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 15px;
+    margin: 8px 4px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 16px;
+    width: 90%;
+    max-width: 300px;
+  }
+
+  button:hover {
+    background-color: #ff857a;
+    transform: scale(1.05);
+  }
+
+  .matrix-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 25px;
+    margin-top: 10px;
+  }
+
+  .matrix {
+    display: grid;
+    gap: 6px;
+    background-color: #fffbea;
+    padding: 15px;
+    border-radius: 15px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+  }
+
+  .matrix input {
+    width: 55px;
+    height: 50px;
+    text-align: center;
+    border-radius: 8px;
+    border: 1.5px solid #ff6f61;
+    font-size: 18px;
+    background-color: #ffffffd2;
+  }
+
+  #hasil {
+    background-color: #fff4e6;
+    border-radius: 15px;
+    padding: 15px;
+    margin-top: 20px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+  }
+
+  .rumus {
+    margin-top: 10px;
+    font-size: 14px;
+    background: #ffe9e3;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px dashed #ff6f61;
+  }
+
+  .audio-control {
+    margin-top: 15px;
+  }
+
+  .audio-control button {
+    width: auto;
+    background-color: #ffb26b;
+    font-size: 15px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🎓 Belajar Matriks Lucu Mobile 🎶</h1>
+<p>Eksperimen dengan operasi matriks langsung dari HP kamu!</p>
+
+<div class="controls">
+  <h3>⚙️ Pengaturan Matriks</h3>
+  <div>
+    Matriks A: 
+    <select id="rowsA"><option>2</option><option>3</option><option>4</option></select> × 
+    <select id="colsA"><option>2</option><option>3</option><option>4</option></select>
+  </div>
+  <div>
+    Matriks B: 
+    <select id="rowsB"><option>2</option><option>3</option><option>4</option></select> × 
+    <select id="colsB"><option>2</option><option>3</option><option>4</option></select>
+  </div>
+  <button onclick="generateMatrices()">✨ Buat Matriks</button>
+</div>
+
+<div class="matrix-container">
+  <div>
+    <h3>🅰️ Matriks A</h3>
+    <div id="matrixA" class="matrix"></div>
+  </div>
+
+  <div>
+    <h3>🅱️ Matriks B</h3>
+    <div id="matrixB" class="matrix"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <h3>🔢 Operasi Matriks</h3>
+  <button onclick="tambah()">➕ Tambah</button>
+  <button onclick="kurang()">➖ Kurang</button>
+  <button onclick="kali()">✖️ Kali</button>
+  <button onclick="determinan()">|A| Determinan</button>
+</div>
+
+<div id="hasil"></div>
+
+<div class="audio-control">
+  <button id="musicBtn" onclick="toggleMusic()">🎵 Mulai Musik Ceria</button>
+</div>
+
+<script>
+  let isPlaying = false;
+  let music;
+
+  function toggleMusic() {
+    if (!music) {
+      // Load musik hanya saat pertama kali tombol ditekan
+      music = new Audio("https://www.bensound.com/bensound-music/bensound-funday.mp3");
+      music.loop = true;
+    }
+    if (isPlaying) {
+      music.pause();
+      document.getElementById("musicBtn").innerText = "🎵 Putar Musik Ceria";
+    } else {
+      music.play().then(() => {
+        document.getElementById("musicBtn").innerText = "⏸️ Hentikan Musik";
+      }).catch(() => {
+        alert("Tekan tombol ini agar musik bisa mulai 🎶");
+      });
+    }
+    isPlaying = !isPlaying;
+  }
+
+  function generateMatrices() {
+    const rowsA = parseInt(document.getElementById("rowsA").value);
+    const colsA = parseInt(document.getElementById("colsA").value);
+    const rowsB = parseInt(document.getElementById("rowsB").value);
+    const colsB = parseInt(document.getElementById("colsB").value);
+
+    createMatrix("matrixA", rowsA, colsA);
+    createMatrix("matrixB", rowsB, colsB);
+    document.getElementById("hasil").innerHTML = "";
+  }
+
+  function createMatrix(id, rows, cols) {
+    const container = document.getElementById(id);
+    container.innerHTML = "";
+    for (let i = 0; i < rows * cols; i++) {
+      const input = document.createElement("input");
+      input.type = "number";
+      input.value = Math.floor(Math.random() * 10);
+      container.appendChild(input);
+    }
+    container.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+  }
+
+  function getMatrixValues(id, rows, cols) {
+    const inputs = document.getElementById(id).getElementsByTagName("input");
+    let matrix = [];
+    for (let i = 0; i < rows; i++) {
+      let row = [];
+      for (let j = 0; j < cols; j++) {
+        row.push(parseFloat(inputs[i * cols + j].value));
+      }
+      matrix.push(row);
+    }
+    return matrix;
+  }
+
+  function tampilkanHasil(matrix, judul, rumus) {
+    let html = `<h3>${judul}</h3>`;
+    html += `<div class='matrix' style='grid-template-columns: repeat(${matrix[0].length}, 1fr);'>`;
+    matrix.forEach(r => {
+      r.forEach(v => html += `<div style='padding:12px;border:1px solid #ff6f61;background:white;border-radius:8px;font-size:18px;'>${v}</div>`);
+    });
+    html += "</div>";
+    html += `<div class="rumus"><b>Rumus:</b> ${rumus}</div>`;
+    document.getElementById("hasil").innerHTML = html;
+  }
+
+  function tambah() {
+    const rA = parseInt(rowsA.value), cA = parseInt(colsA.value);
+    const rB = parseInt(rowsB.value), cB = parseInt(colsB.value);
+    if (rA !== rB || cA !== cB) return alert("Ukuran A dan B harus sama!");
+
+    const A = getMatrixValues("matrixA", rA, cA);
+    const B = getMatrixValues("matrixB", rB, cB);
+    const C = A.map((r,i)=>r.map((v,j)=>v+B[i][j]));
+    tampilkanHasil(C, "✨ Hasil A + B", "C[i][j] = A[i][j] + B[i][j]");
+  }
+
+  function kurang() {
+    const rA = parseInt(rowsA.value), cA = parseInt(colsA.value);
+    const rB = parseInt(rowsB.value), cB = parseInt(colsB.value);
+    if (rA !== rB || cA !== cB) return alert("Ukuran A dan B harus sama!");
+
+    const A = getMatrixValues("matrixA", rA, cA);
+    const B = getMatrixValues("matrixB", rB, cB);
+    const C = A.map((r,i)=>r.map((v,j)=>v-B[i][j]));
+    tampilkanHasil(C, "🔻 Hasil A - B", "C[i][j] = A[i][j] - B[i][j]");
+  }
+
+  function kali() {
+    const rA = parseInt(rowsA.value), cA = parseInt(colsA.value);
+    const rB = parseInt(rowsB.value), cB = parseInt(colsB.value);
+    if (cA !== rB) return alert("Kolom A harus sama dengan baris B!");
+
+    const A = getMatrixValues("matrixA", rA, cA);
+    const B = getMatrixValues("matrixB", rB, cB);
+    let C = Array.from({length: rA}, ()=>Array(cB).fill(0));
+
+    for (let i=0; i<rA; i++) {
+      for (let j=0; j<cB; j++) {
+        for (let k=0; k<cA; k++) {
+          C[i][j] += A[i][k]*B[k][j];
+        }
+      }
+    }
+    tampilkanHasil(C, "🎯 Hasil A × B", "C[i][j] = Σ (A[i][k] × B[k][j])");
+  }
+
+  function determinan() {
+    const rA = parseInt(rowsA.value), cA = parseInt(colsA.value);
+    if (rA !== cA) return alert("Determinan hanya untuk matriks persegi!");
+
+    const A = getMatrixValues("matrixA", rA, cA);
+    const det = hitungDet(A);
+    document.getElementById("hasil").innerHTML = `
+      <h3>💥 Determinan Matriks A = ${det}</h3>
+      <div class="rumus">
+        <b>Rumus Determinan:</b><br>
+        Untuk 2×2 → ad - bc<br>
+        Untuk 3×3 → a(ei−fh) − b(di−fg) + c(dh−eg)
+      </div>`;
+  }
+
+  function hitungDet(M) {
+    const n = M.length;
+    if (n === 1) return M[0][0];
+    if (n === 2) return M[0][0]*M[1][1]-M[0][1]*M[1][0];
+    let det = 0;
+    for (let i=0;i<n;i++){
+      const minor = M.slice(1).map(r=>r.filter((_,j)=>j!==i));
+      det += ((i%2===0?1:-1)*M[0][i]*hitungDet(minor));
+    }
+    return det;
+  }
+
+  generateMatrices();
+</script>
+
+</body>
+</html>
