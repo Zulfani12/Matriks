@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembelajaran Interaktif Matriks</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #a8edea, #fed6e3);
+      text-align: center;
+      color: #2c3e50;
+      padding: 20px;
+      min-height: 100vh;
+    }
+    h1 {
+      background: -webkit-linear-gradient(#0f2027, #203a43, #2c5364);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 32px;
+      margin-bottom: 15px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      padding: 25px;
+      margin: 20px auto;
+      width: 90%;
+      max-width: 700px;
+      transition: all 0.3s;
+    }
+    table {
+      margin: 10px auto;
+      border-collapse: collapse;
+    }
+    input {
+      width: 70px;
+      text-align: center;
+      padding: 6px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+    td {
+      padding: 5px;
+    }
+    button {
+      background: linear-gradient(135deg, #74ebd5, #acb6e5);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      margin: 10px 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: all 0.3s;
+    }
+    button:hover {
+      transform: scale(1.05);
+      background: linear-gradient(135deg, #89f7fe, #66a6ff);
+    }
+    .step {
+      text-align: left;
+      margin-top: 15px;
+      background: #f0f7ff;
+      border-left: 5px solid #66a6ff;
+      padding: 12px;
+      border-radius: 10px;
+    }
+    .result-matrix {
+      display: inline-block;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 10px;
+      background: #fcfcfc;
+      margin-top: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    select {
+      padding: 5px 10px;
+      font-size: 16px;
+      border-radius: 6px;
+      border: 1px solid #999;
+      margin: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎓 Pembelajaran Interaktif Matriks</h1>
+
+  <div class="card">
+    <label><b>Tentukan ukuran matriks:</b></label><br/>
+    Baris:
+    <select id="baris" onchange="buatInput()">
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+    </select>
+    Kolom:
+    <select id="kolom" onchange="buatInput()">
+      <option value="2">2</option>
+      <option value="3">3</option>
+      <option value="4">4</option>
+    </select>
+
+    <div id="inputMatriks"></div>
+
+    <button onclick="hitungDeterminan()">🧮 Determinan</button>
+    <button onclick="transpos()">🔄 Transpos</button>
+    <button onclick="lawanMatriks()">➖ Lawan Matriks</button>
+
+    <div id="langkah"></div>
+  </div>
+
+  <script>
+    // Membuat tabel input sesuai baris dan kolom
+    function buatInput() {
+      const baris = parseInt(document.getElementById("baris").value);
+      const kolom = parseInt(document.getElementById("kolom").value);
+      let html = "<table>";
+      for (let i = 0; i < baris; i++) {
+        html += "<tr>";
+        for (let j = 0; j < kolom; j++) {
+          html += `<td><input id="m${i}${j}" type="number" step="any"></td>`;
+        }
+        html += "</tr>";
+      }
+      html += "</table>";
+      document.getElementById("inputMatriks").innerHTML = html;
+      document.getElementById("langkah").innerHTML = "";
+    }
+    buatInput();
+
+    // Ambil nilai matriks
+    function ambilMatriks() {
+      const baris = parseInt(document.getElementById("baris").value);
+      const kolom = parseInt(document.getElementById("kolom").value);
+      const M = [];
+      for (let i = 0; i < baris; i++) {
+        const row = [];
+        for (let j = 0; j < kolom; j++) {
+          const val = parseFloat(document.getElementById(`m${i}${j}`).value || 0);
+          row.push(val);
+        }
+        M.push(row);
+      }
+      return M;
+    }
+
+    // Tampilkan matriks
+    function tampilkanMatriks(M) {
+      let html = "<div class='result-matrix'><table>";
+      for (let i = 0; i < M.length; i++) {
+        html += "<tr>";
+        for (let j = 0; j < M[0].length; j++) {
+          html += `<td>${M[i][j].toFixed(2)}</td>`;
+        }
+        html += "</tr>";
+      }
+      html += "</table></div>";
+      return html;
+    }
+
+    // Determinan (hanya untuk matriks persegi)
+    function hitungDeterminan() {
+      const M = ambilMatriks();
+      const n = M.length;
+      const m = M[0].length;
+      const langkahDiv = document.getElementById("langkah");
+      langkahDiv.innerHTML = "<h3>Langkah-langkah Menentukan Determinan:</h3>";
+
+      if (n !== m) {
+        langkahDiv.innerHTML += "<div class='step'>⚠️ Determinan hanya bisa dihitung untuk matriks persegi.</div>";
+        return;
+      }
+
+      let det;
+      if (n === 2) {
+        langkahDiv.innerHTML += `
+          <div class='step'>
+            Rumus determinan 2×2: (a*d - b*c)
+            <br>(${M[0][0]}×${M[1][1]}) - (${M[0][1]}×${M[1][0]})
+          </div>`;
+        det = M[0][0]*M[1][1] - M[0][1]*M[1][0];
+      } else if (n === 3) {
+        langkahDiv.innerHTML += `
+          <div class='step'>
+            Rumus determinan 3×3 (metode Sarrus):
+            <br>(a₁₁a₂₂a₃₃ + a₁₂a₂₃a₃₁ + a₁₃a₂₁a₃₂)
+            <br>− (a₁₃a₂₂a₃₁ + a₁₁a₂₃a₃₂ + a₁₂a₂₁a₃₃)
+          </div>`;
+        det =
+          M[0][0]*(M[1][1]*M[2][2] - M[1][2]*M[2][1]) -
+          M[0][1]*(M[1][0]*M[2][2] - M[1][2]*M[2][0]) +
+          M[0][2]*(M[1][0]*M[2][1] - M[1][1]*M[2][0]);
+      } else {
+        langkahDiv.innerHTML += "<div class='step'>⚠️ Untuk ordo lebih besar, gunakan metode reduksi baris.</div>";
+        return;
+      }
+
+      langkahDiv.innerHTML += `<div class='step'><b>Hasil Determinan = ${det.toFixed(2)}</b></div>`;
+    }
+
+    // Transpos Matriks
+    function transpos() {
+      const M = ambilMatriks();
+      const baris = M.length;
+      const kolom = M[0].length;
+      const langkahDiv = document.getElementById("langkah");
+      langkahDiv.innerHTML = "<h3>Langkah-langkah Transpos Matriks:</h3>";
+
+      let T = Array.from({ length: kolom }, () => Array(baris).fill(0));
+      for (let i = 0; i < baris; i++) {
+        for (let j = 0; j < kolom; j++) {
+          T[j][i] = M[i][j];
+          langkahDiv.innerHTML += `<div class='step'>Elemen (${i+1},${j+1}) → (${j+1},${i+1}) = ${M[i][j]}</div>`;
+        }
+      }
+
+      langkahDiv.innerHTML += "<h4>Hasil Transpos Matriks:</h4>" + tampilkanMatriks(T);
+    }
+
+    // Lawan Matriks
+    function lawanMatriks() {
+      const M = ambilMatriks();
+      const baris = M.length;
+      const kolom = M[0].length;
+      const langkahDiv = document.getElementById("langkah");
+      langkahDiv.innerHTML = "<h3>Langkah-langkah Menentukan Lawan Matriks:</h3>";
+
+      let L = Array.from({ length: baris }, () => Array(kolom).fill(0));
+      for (let i = 0; i < baris; i++) {
+        for (let j = 0; j < kolom; j++) {
+          L[i][j] = -M[i][j];
+          langkahDiv.innerHTML += `<div class='step'>Lawan dari elemen (${i+1},${j+1}) = -(${M[i][j]}) = ${L[i][j]}</div>`;
+        }
+      }
+
+      langkahDiv.innerHTML += "<h4>Hasil Lawan Matriks:</h4>" + tampilkanMatriks(L);
+    }
+  </script>
+</body>
+</html>
